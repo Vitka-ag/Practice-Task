@@ -1,0 +1,11 @@
+C:\Vitka\StudentManagementSystem\StudentManagementSystem.Shared\bin\Debug\net9.0\StudentManagementSystem.Shared.deps.json
+C:\Vitka\StudentManagementSystem\StudentManagementSystem.Shared\bin\Debug\net9.0\StudentManagementSystem.Shared.dll
+C:\Vitka\StudentManagementSystem\StudentManagementSystem.Shared\bin\Debug\net9.0\StudentManagementSystem.Shared.pdb
+C:\Vitka\StudentManagementSystem\StudentManagementSystem.Shared\obj\Debug\net9.0\StudentManagementSystem.Shared.GeneratedMSBuildEditorConfig.editorconfig
+C:\Vitka\StudentManagementSystem\StudentManagementSystem.Shared\obj\Debug\net9.0\StudentManagementSystem.Shared.AssemblyInfoInputs.cache
+C:\Vitka\StudentManagementSystem\StudentManagementSystem.Shared\obj\Debug\net9.0\StudentManagementSystem.Shared.AssemblyInfo.cs
+C:\Vitka\StudentManagementSystem\StudentManagementSystem.Shared\obj\Debug\net9.0\StudentManagementSystem.Shared.csproj.CoreCompileInputs.cache
+C:\Vitka\StudentManagementSystem\StudentManagementSystem.Shared\obj\Debug\net9.0\StudentManagementSystem.Shared.dll
+C:\Vitka\StudentManagementSystem\StudentManagementSystem.Shared\obj\Debug\net9.0\refint\StudentManagementSystem.Shared.dll
+C:\Vitka\StudentManagementSystem\StudentManagementSystem.Shared\obj\Debug\net9.0\StudentManagementSystem.Shared.pdb
+C:\Vitka\StudentManagementSystem\StudentManagementSystem.Shared\obj\Debug\net9.0\ref\StudentManagementSystem.Shared.dll

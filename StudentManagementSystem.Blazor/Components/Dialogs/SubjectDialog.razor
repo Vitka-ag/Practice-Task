@@ -1,0 +1,86 @@
+﻿@rendermode InteractiveServer
+
+@using MudBlazor
+@using StudentManagementSystem.Shared.DTO.Subject
+
+<MudDialog MaxWidth="MaxWidth.Small"
+           FullWidth="true">
+
+    <DialogContent>
+
+        <MudGrid>
+
+            <MudItem xs="12">
+
+                <MudTextField Label="Назва предмету"
+                              @bind-Value="Subject.Name"
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense"
+                              FullWidth="true" />
+
+            </MudItem>
+
+            <MudItem xs="12">
+
+                <MudTextField Label="Викладач"
+                              @bind-Value="Subject.Teacher"
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense"
+                              FullWidth="true" />
+
+            </MudItem>
+
+            <MudItem xs="12">
+
+                <MudNumericField T="int"
+                                 Label="Кредити"
+                                 @bind-Value="Subject.Credits"
+                                 Variant="Variant.Outlined"
+                                 Margin="Margin.Dense"
+                                 FullWidth="true" />
+
+            </MudItem>
+
+        </MudGrid>
+
+    </DialogContent>
+
+    <DialogActions>
+
+        <MudButton Variant="Variant.Text"
+                   OnClick="Cancel">
+
+            Скасувати
+
+        </MudButton>
+
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   OnClick="Save">
+
+            Зберегти
+
+        </MudButton>
+
+    </DialogActions>
+
+</MudDialog>
+
+@code
+{
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = default!;
+
+    [Parameter]
+    public CreateSubjectDto Subject { get; set; } = new();
+
+    private void Save()
+    {
+        MudDialog.Close(DialogResult.Ok(Subject));
+    }
+
+    private void Cancel()
+    {
+        MudDialog.Cancel();
+    }
+}

@@ -1,0 +1,136 @@
+﻿@rendermode InteractiveServer
+
+@using MudBlazor
+@using StudentManagementSystem.Shared.DTO.Student
+
+<MudDialog MaxWidth="MaxWidth.Small"
+           FullWidth="true">
+
+    <DialogContent>
+
+        <MudGrid>
+
+            <MudItem xs="12">
+
+                <MudTextField Label="Ім'я"
+                              @bind-Value="Student.FirstName"
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense"
+                              FullWidth="true" />
+
+            </MudItem>
+
+            <MudItem xs="12">
+
+                <MudTextField Label="Прізвище"
+                              @bind-Value="Student.LastName"
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense"
+                              FullWidth="true" />
+
+            </MudItem>
+
+            <MudItem xs="12">
+
+                <MudTextField Label="По батькові"
+                              @bind-Value="Student.MiddleName"
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense"
+                              FullWidth="true" />
+
+            </MudItem>
+
+            <MudItem xs="12">
+
+                <MudDatePicker Label="Дата народження"
+                               Date="Student.BirthDate"
+                               DateChanged="OnBirthDateChanged"
+                               Variant="Variant.Outlined"
+                               Margin="Margin.Dense" />
+
+            </MudItem>
+
+            <MudItem xs="12">
+
+                <MudTextField Label="Номер телефону"
+                              @bind-Value="Student.Phone"
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense"
+                              FullWidth="true" />
+
+            </MudItem>
+
+            <MudItem xs="12">
+
+                <MudTextField Label="Email"
+                              @bind-Value="Student.Email"
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense"
+                              FullWidth="true" />
+
+            </MudItem>
+
+            <MudItem xs="12">
+
+                <MudNumericField T="int"
+                                 Label="Номер групи"
+                                 @bind-Value="Student.GroupId"
+                                 Variant="Variant.Outlined"
+                                 Margin="Margin.Dense"
+                                 FullWidth="true" />
+
+            </MudItem>
+
+        </MudGrid>
+
+    </DialogContent>
+
+    <DialogActions>
+
+        <MudButton Variant="Variant.Text"
+                   Color="Color.Default"
+                   OnClick="Cancel">
+
+            Скасувати
+
+        </MudButton>
+
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   OnClick="Save">
+
+            Зберегти
+
+        </MudButton>
+
+    </DialogActions>
+
+</MudDialog>
+
+@code {
+
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = default!;
+
+    [Parameter]
+    public CreateStudentDto Student { get; set; } = new();
+
+    private Task OnBirthDateChanged(DateTime? value)
+    {
+        //if (value.HasValue)
+        //    Student.BirthDate = value.Value;
+
+        return Task.CompletedTask;
+    }
+
+    private void Save()
+    {
+        MudDialog.Close(DialogResult.Ok(Student));
+    }
+
+    private void Cancel()
+    {
+        MudDialog.Cancel();
+    }
+
+}

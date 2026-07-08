@@ -1,0 +1,443 @@
+﻿@page "/students"
+@rendermode InteractiveServer
+
+@using MudBlazor
+@using StudentManagementSystem.Blazor.Components.Dialogs
+@using StudentManagementSystem.Blazor.Services
+@using StudentManagementSystem.Shared.DTO.Student
+
+@inject IStudentApiService StudentApiService
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+
+<PageTitle>Students</PageTitle>
+
+<style>
+
+    #students_page .mud-table-cell {
+        padding: 8px;
+    }
+
+    #students_page .no-wrap {
+        white-space: nowrap;
+    }
+
+    #students_page .search {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        min-height: 72px;
+    }
+
+        #students_page .search .mud-input-control {
+            flex: 1;
+        }
+
+        #students_page .search .mud-button-root {
+            height: 56px;
+            min-width: 56px;
+        }
+
+</style>
+
+<div id="students_page">
+
+    <MudBreadcrumbs Items="breadcrumbs" Class="mb-3" />
+
+    <MudPaper Class="pa-4">
+
+        <MudStack Row="true"
+                  Justify="Justify.SpaceBetween"
+                  AlignItems="AlignItems.Center"
+                  Class="mb-4">
+
+            <MudText Typo="Typo.h4">
+                Студенти
+            </MudText>
+
+          
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.Add"                      
+                       OnClick="AddStudent">
+
+                Додати студента
+
+            </MudButton>
+
+        </MudStack>
+
+        <MudPaper Class="pa-4 mb-4">
+
+            <div class="search">
+
+                <MudTextField T="string"
+                              @bind-Value="searchText"
+                              Label="Search student..."
+                              Variant="Variant.Filled"
+                              Immediate="true" />
+
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Primary"
+                           OnClick="SearchStudents">
+
+                    <MudIcon Icon="@Icons.Material.Filled.Search"/>
+
+                </MudButton>
+
+            </div>
+
+        </MudPaper>
+
+        <MudTable Items="filteredStudents"
+                  Hover="true"
+                  Dense="true"
+                  Striped="true"
+                  Elevation="1"
+                  Breakpoint="Breakpoint.None">
+
+            <HeaderContent>
+
+                <MudTh>ID</MudTh>
+
+                <MudTh>І'мя</MudTh>
+
+                <MudTh>Прізвище</MudTh>
+
+                <MudTh>По батькові</MudTh>
+
+                <MudTh>Дата народження</MudTh>
+
+                <MudTh>Номер телефону</MudTh>
+
+                <MudTh>Email</MudTh>
+
+                <MudTh>Група</MudTh>
+
+                <MudTh Align="Align.Center">
+
+                    Дії
+
+                </MudTh>
+
+            </HeaderContent>
+
+            <RowTemplate>
+
+                <MudTd Class="no-wrap">
+
+                    @context.Id
+
+                </MudTd>
+
+                <MudTd>
+
+                    @context.FirstName
+
+                </MudTd>
+
+                <MudTd>
+
+                    @context.LastName
+
+                </MudTd>
+
+                <MudTd>
+
+                    @context.MiddleName
+
+                </MudTd>
+
+                <MudTd>
+
+                    @context.BirthDate.ToString("dd.MM.yyyy")
+
+                </MudTd>
+
+                <MudTd>
+
+                    @context.Phone
+
+                </MudTd>
+
+                <MudTd>
+
+                    @context.Email
+
+                </MudTd>
+
+                <MudTd>
+
+                    @context.GroupId
+
+                </MudTd>
+
+                <MudTd Align="Align.Center">
+
+                    <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                   Color="Color.Warning"
+                                   Size="Size.Small"
+                                   OnClick="@(() => EditStudent(context.Id))"/>
+
+                    <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                   Color="Color.Error"
+                                   Size="Size.Small"
+                                   OnClick="@(() => DeleteStudent(context.Id))"/>
+
+                </MudTd>
+
+            </RowTemplate>
+
+            <NoRecordsContent>
+
+                <MudText Align="Align.Center"
+                         Class="pa-6">
+
+                    Студентів не знайдено.
+
+                </MudText>
+
+            </NoRecordsContent>
+
+        </MudTable>
+
+        <MudStack Class="mt-4"
+                  AlignItems="AlignItems.Center">
+
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       EndIcon="@Icons.Material.Filled.Refresh"
+                       OnClick="LoadStudents">
+
+                Оновити
+
+            </MudButton>
+
+        </MudStack>
+
+    </MudPaper>
+
+</div>
+
+@code
+{
+    private List<StudentDto> students = new();
+
+    private List<StudentDto> filteredStudents = new();
+
+    private string searchText = string.Empty;
+
+
+    private List<BreadcrumbItem> breadcrumbs = new()
+    {
+        new("Home", href: "/", icon: Icons.Material.Filled.Home),
+        new("Students", href: "/students", icon: Icons.Material.Filled.School)
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadStudents();
+    }
+
+    private async Task LoadStudents()
+    {
+        students = await StudentApiService.GetAllAsync();
+
+        filteredStudents = students.ToList();
+
+        StateHasChanged();
+    }
+
+    private void SearchStudents()
+    {
+        if (string.IsNullOrWhiteSpace(searchText))
+        {
+            filteredStudents = students.ToList();
+            return;
+        }
+
+        filteredStudents = students.Where(s =>
+
+            s.FirstName.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+
+            s.LastName.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+
+            s.MiddleName.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+
+            s.Email.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+
+            s.Phone.Contains(searchText, StringComparison.OrdinalIgnoreCase)
+
+        ).ToList();
+    }
+
+
+    // private async Task AddStudent()
+    // {
+    //     var options = new DialogOptions
+    //     {
+    //         CloseOnEscapeKey = true,
+    //         CloseButton = true,
+    //         MaxWidth = MaxWidth.Small,
+    //         FullWidth = true
+    //     };
+
+    //     var parameters = new DialogParameters
+    //     {
+    //         ["Student"] = new CreateStudentDto()
+    //     };
+
+    //     var dialog = await DialogService.ShowAsync<StudentDialog>(
+    //         "Add Student",
+    //         parameters,
+    //         options);
+    //     Console.WriteLine("Before dialog");
+
+    //     var dialog = await DialogService.ShowAsync<StudentDialog>(
+    //         "Add Student",
+    //         parameters,
+    //         options);
+
+    //     Console.WriteLine("After dialog");
+    //     var result = await dialog.Result;
+
+    //     if (result == null || result.Canceled)
+    //         return;
+
+    //     var dto = (CreateStudentDto)result.Data!;
+
+    //     await StudentApiService.CreateAsync(dto);
+
+    //     Snackbar.Add("Student created successfully.", Severity.Success);
+
+    //     await LoadStudents();
+    // }
+
+    //працює
+    // private async Task AddStudent()
+    // {
+    //     var options = new DialogOptions
+    //     {
+    //         CloseButton = true
+    //     };
+
+    //     await DialogService.ShowAsync<StudentDialog>(
+    //         "Test",
+    //         options);
+    // }
+
+
+    private async Task AddStudent()
+    {
+        var options = new DialogOptions
+        {
+            CloseButton = true,
+            CloseOnEscapeKey = true,
+            MaxWidth = MaxWidth.Small,
+            FullWidth = true
+        };
+
+        var parameters = new DialogParameters
+        {
+            ["Student"] = new CreateStudentDto()
+        };
+
+        var dialog = await DialogService.ShowAsync<StudentDialog>(
+            "Add Student",
+            parameters,
+            options);
+
+        // ← СТАВИМО BREAKPOINT №1
+        var result = await dialog.Result;
+
+        if (result == null || result.Canceled)
+            return;
+
+        // ← СТАВИМО BREAKPOINT №2
+        var dto = (CreateStudentDto)result.Data!;
+
+        // ← СТАВИМО BREAKPOINT №3
+        await StudentApiService.CreateAsync(dto);
+
+        Snackbar.Add("Student created!", Severity.Success);
+
+        await LoadStudents();
+    }
+    private async Task EditStudent(int id)
+    {
+        var student = await StudentApiService.GetByIdAsync(id);
+
+        if (student is null)
+            return;
+
+        var dto = new CreateStudentDto
+        {
+            FirstName = student.FirstName,
+            LastName = student.LastName,
+            MiddleName = student.MiddleName,
+            BirthDate = student.BirthDate,
+            Phone = student.Phone,
+            Email = student.Email,
+            GroupId = student.GroupId
+        };
+
+        var parameters = new DialogParameters
+        {
+            ["Student"] = dto
+        };
+
+        var options = new DialogOptions
+        {
+            CloseButton = true,
+            MaxWidth = MaxWidth.Small,
+            FullWidth = true
+        };
+
+        var dialog = await DialogService.ShowAsync<StudentDialog>(
+            "Edit Student",
+            parameters,
+            options);
+
+        var result = await dialog.Result;
+
+        if (result == null || result.Canceled)
+            return;
+
+        var updateDto = new UpdateStudentDto
+        {
+            FirstName = dto.FirstName,
+            LastName = dto.LastName,
+            MiddleName = dto.MiddleName,
+            BirthDate = dto.BirthDate,
+            Phone = dto.Phone,
+            Email = dto.Email,
+            GroupId = dto.GroupId
+        };
+
+        await StudentApiService.UpdateAsync(id, updateDto);
+
+        Snackbar.Add("Student updated.", Severity.Success);
+
+        await LoadStudents();
+    }
+    private async Task DeleteStudent(int id)
+    {
+        try
+        {
+            await StudentApiService.DeleteAsync(id);
+
+            Snackbar.Add(
+                "Student deleted successfully.",
+                Severity.Success);
+
+            await LoadStudents();
+        }
+        catch
+        {
+            Snackbar.Add(
+                "Unable to delete student.",
+                Severity.Error);
+        }
+    }
+}

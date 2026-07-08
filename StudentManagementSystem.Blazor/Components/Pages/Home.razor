@@ -1,0 +1,103 @@
+﻿@page "/"
+
+@using StudentManagementSystem.Blazor.Services
+
+@inject IStudentApiService StudentApiService
+@inject IGroupApiService GroupApiService
+@inject ISubjectApiService SubjectApiService
+@inject NavigationManager Navigation
+
+
+<PageTitle>Dashboard</PageTitle>
+
+<MudText Typo="Typo.h4" GutterBottom="true">
+    Головна
+</MudText>
+
+<MudText Typo="Typo.subtitle1" Class="mb-6">
+    Ласкаво просимо до Системи управління студентами
+</MudText>
+
+<MudGrid>
+
+    <MudItem xs="12" md="4" >
+        
+        <MudCard Style="cursor:pointer; background-color:var(--mud-palette-info);"
+                 @onclick='() => Navigation.NavigateTo("/students")'>
+
+            <MudCardContent>
+
+                <MudText Typo="Typo.h6">
+                    <MudIcon Icon="@Icons.Material.Filled.People" />
+                    Студентів
+                </MudText>
+
+                <MudText Typo="Typo.h3">
+                    @studentsCount
+                </MudText>
+
+            </MudCardContent>
+
+        </MudCard>
+
+    </MudItem>
+
+    <MudItem xs="12" md="4">
+
+        <MudCard Style="cursor:pointer"
+                 @onclick='() => Navigation.NavigateTo("/groups")'>
+
+            <MudCardContent>
+
+                <MudText Typo="Typo.h6">
+                    <MudIcon Icon="@Icons.Material.Filled.Groups2" />
+
+                     Груп
+                </MudText>
+
+                <MudText Typo="Typo.h3">
+                    @groupsCount
+                </MudText>
+
+            </MudCardContent>
+
+        </MudCard>
+
+    </MudItem>
+
+    <MudItem xs="12" md="4">
+        <MudCard Style="cursor:pointer; background-color:var(--mud-palette-tertiary);"
+                 @onclick='() => Navigation.NavigateTo("/subjects")'>
+
+            <MudCardContent>
+
+                <MudText Typo="Typo.h6">
+                    <MudIcon Icon="@Icons.Material.Filled.LibraryBooks" />
+                     Предметів
+                </MudText>
+
+                <MudText Typo="Typo.h3">
+                    @subjectsCount
+                </MudText>
+
+            </MudCardContent>
+
+        </MudCard>
+
+    </MudItem>
+
+</MudGrid>
+
+@code
+{
+    private int studentsCount;
+    private int groupsCount;
+    private int subjectsCount;
+
+    protected override async Task OnInitializedAsync()
+    {
+        studentsCount = (await StudentApiService.GetAllAsync()).Count;
+        groupsCount = (await GroupApiService.GetAllAsync()).Count;
+        subjectsCount = (await SubjectApiService.GetAllAsync()).Count;
+    }
+}

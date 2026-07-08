@@ -1,0 +1,289 @@
+﻿@page "/subjects"
+@rendermode InteractiveServer
+
+@using MudBlazor
+@using StudentManagementSystem.Blazor.Services
+@using StudentManagementSystem.Shared.DTO.Subject
+@using StudentManagementSystem.Blazor.Components.Dialogs
+
+@inject ISubjectApiService SubjectApiService
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+
+<PageTitle>Subjects</PageTitle>
+
+<style>
+
+    #subjects_page .mud-table-cell {
+        padding: 8px;
+    }
+
+    #subjects_page .search {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        min-height: 72px;
+    }
+
+        #subjects_page .search .mud-input-control {
+            flex: 1;
+        }
+
+        #subjects_page .search .mud-button-root {
+            height: 56px;
+            min-width: 56px;
+        }
+
+</style>
+
+<div id="subjects_page">
+
+    <MudBreadcrumbs Items="breadcrumbs" Class="mb-3" />
+
+    <MudPaper Class="pa-4">
+
+        <MudStack Row="true"
+                  Justify="Justify.SpaceBetween"
+                  AlignItems="AlignItems.Center"
+                  Class="mb-4">
+
+            <MudText Typo="Typo.h4">
+
+                Предмети
+
+            </MudText>
+
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       OnClick="AddSubject">
+
+                Додати предмет
+
+            </MudButton>
+
+        </MudStack>
+
+        <MudPaper Class="pa-4 mb-4">
+
+            <div class="search">
+
+                <MudTextField T="string"
+                              Label="Search subject..."
+                              Variant="Variant.Filled"
+                              @bind-Value="searchText" />
+
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Primary"
+                           OnClick="OnSearch">
+
+                    <MudIcon Icon="@Icons.Material.Filled.Search" />
+
+                </MudButton>
+
+            </div>
+
+        </MudPaper>
+
+        <MudTable Items="filteredSubjects"
+                  Dense="true"
+                  Hover="true"
+                  Striped="true"
+                  Breakpoint="Breakpoint.None">
+
+            <HeaderContent>
+
+                <MudTh>Номер</MudTh>
+
+                <MudTh>Назва</MudTh>
+
+                <MudTh>Викладач</MudTh>
+
+                <MudTh>Кредити</MudTh>
+
+                <MudTh Align="Align.Center">
+
+                    Дії
+
+                </MudTh>
+
+            </HeaderContent>
+
+            <RowTemplate>
+
+                <MudTd>@context.Id</MudTd>
+
+                <MudTd>@context.Name</MudTd>
+
+                <MudTd>@context.Teacher</MudTd>
+
+                <MudTd>@context.Credits</MudTd>
+
+                <MudTd Align="Align.Center">
+
+                    <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                   Color="Color.Warning"
+                                   Size="Size.Small"
+                                   OnClick="@(() => EditSubject(context.Id))" />
+
+                    <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                   Color="Color.Error"
+                                   Size="Size.Small"
+                                   OnClick="@(() => DeleteSubject(context.Id))" />
+
+                </MudTd>
+
+            </RowTemplate>
+
+            <NoRecordsContent>
+
+                <MudText Class="pa-5">
+
+                    Предметів не знайдено.
+
+                </MudText>
+
+            </NoRecordsContent>
+
+        </MudTable>
+
+        <MudStack AlignItems="AlignItems.Center"
+                  Class="mt-4">
+
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       EndIcon="@Icons.Material.Filled.Refresh"
+                       OnClick="LoadSubjects">
+
+                Оновити
+
+            </MudButton>
+
+        </MudStack>
+
+    </MudPaper>
+
+</div>
+
+@code {
+
+    private List<SubjectDto> subjects = new();
+
+    private List<SubjectDto> filteredSubjects = new();
+
+    private string searchText = "";
+
+    private List<BreadcrumbItem> breadcrumbs = new()
+    {
+        new BreadcrumbItem("Home","/",icon:Icons.Material.Filled.Home),
+        new BreadcrumbItem("Subjects","/subjects",icon:Icons.Material.Filled.MenuBook)
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadSubjects();
+    }
+
+    private async Task LoadSubjects()
+    {
+        subjects = await SubjectApiService.GetAllAsync();
+        filteredSubjects = subjects.ToList();
+    }
+
+    private void OnSearch()
+    {
+        if (string.IsNullOrWhiteSpace(searchText))
+        {
+            filteredSubjects = subjects.ToList();
+            return;
+        }
+
+        filteredSubjects = subjects.Where(x =>
+            x.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase)
+            || x.Teacher.Contains(searchText, StringComparison.OrdinalIgnoreCase)
+            || x.Credits.ToString().Contains(searchText))
+            .ToList();
+    }
+
+    private async Task AddSubject()
+    {
+        var options = new DialogOptions
+        {
+            CloseButton = true,
+            CloseOnEscapeKey = true,
+            FullWidth = true,
+            MaxWidth = MaxWidth.Small
+        };
+
+        var dialog = await DialogService.ShowAsync<SubjectDialog>(
+            "Add Subject",
+            options);
+
+        var result = await dialog.Result;
+
+        if (result == null || result.Canceled)
+            return;
+
+        var dto = (CreateSubjectDto)result.Data!;
+
+        await SubjectApiService.CreateAsync(dto);
+
+        Snackbar.Add("Subject created successfully.", Severity.Success);
+
+        await LoadSubjects();
+    }
+
+    private async Task EditSubject(int id)
+    {
+        var subject = await SubjectApiService.GetByIdAsync(id);
+
+        if (subject == null)
+        {
+            Snackbar.Add("Subject not found.", Severity.Error);
+            return;
+        }
+
+        var parameters = new DialogParameters
+        {
+            ["Subject"] = new CreateSubjectDto
+            {
+                Name = subject.Name,
+                Teacher = subject.Teacher,
+                Credits = subject.Credits
+            }
+        };
+
+        var dialog = await DialogService.ShowAsync<SubjectDialog>(
+            "Edit Subject",
+            parameters);
+
+        var result = await dialog.Result;
+
+        if (result == null || result.Canceled)
+            return;
+
+        var dto = (CreateSubjectDto)result.Data!;
+
+        await SubjectApiService.UpdateAsync(id, new UpdateSubjectDto
+        {
+            Name = dto.Name,
+            Teacher = dto.Teacher,
+            Credits = dto.Credits
+        });
+
+        Snackbar.Add("Subject updated successfully.", Severity.Success);
+
+        await LoadSubjects();
+    }
+
+    private async Task DeleteSubject(int id)
+    {
+        await SubjectApiService.DeleteAsync(id);
+
+        Snackbar.Add("Subject deleted successfully.", Severity.Success);
+
+        await LoadSubjects();
+    }
+
+}

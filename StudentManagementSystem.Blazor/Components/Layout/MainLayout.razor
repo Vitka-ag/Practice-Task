@@ -1,0 +1,175 @@
+﻿@inherits LayoutComponentBase
+
+<MudThemeProvider Theme="@_theme" IsDarkMode="@_isDarkMode" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudLayout>
+
+    <MudAppBar Elevation="4"
+               Dense="true">
+
+        @* <MudIcon Icon="@Icons.Material.Filled.School" Class="me-2" /> *@
+
+        <MudLink Href="/" Underline="Underline.None" Class="d-flex align-center">
+
+            <MudImage Src="images/logo_UzhNU.png"
+                      Width="42"
+                      Height="42"
+                      Class="me-3"  />
+
+            <MudText Typo="Typo.h5"
+                     Class="fw-bold text-white">
+
+                Система обліку студентів
+
+            </MudText>
+
+        </MudLink>
+
+        <MudSpacer />
+
+        <MudTooltip Text="Change theme">
+
+            <MudIconButton Icon="@DarkLightModeButtonIcon"
+                           Color="Color.Inherit"
+                           OnClick="DarkModeToggle" />
+
+        </MudTooltip>
+
+    </MudAppBar>
+
+    <MudDrawer Open="true"
+               Elevation="6"
+               Width="250px"
+               ClipMode="DrawerClipMode.Always">
+
+        <MudNavMenu>
+
+            <MudNavLink Href="/"
+                        Match="NavLinkMatch.All"
+                        Icon="@Icons.Material.Filled.Dashboard">
+                Головна
+            </MudNavLink>
+
+            <MudNavLink Href="/students"
+                        Icon="@Icons.Material.Filled.School">
+                Студенти
+            </MudNavLink>
+
+            <MudNavLink Href="/groups"
+                        Icon="@Icons.Material.Filled.Groups">
+                Групи
+            </MudNavLink>
+
+            <MudNavLink Href="/subjects"
+                        Icon="@Icons.Material.Filled.MenuBook">
+                Предмети
+            </MudNavLink>
+
+        </MudNavMenu>
+
+    </MudDrawer>
+    <MudMainContent Class="pa-8 pt-16">
+
+        @Body
+
+    </MudMainContent>
+    <MudAppBar Bottom="true"
+               Dense="true"
+               Elevation="1">
+
+        <MudSpacer />
+
+        <MudText Typo="Typo.caption">
+
+            Student Management System © @DateTime.Now.Year
+
+        </MudText>
+
+    </MudAppBar>
+
+</MudLayout>
+
+@code
+{
+    private bool _isDarkMode = false;
+
+    private MudTheme? _theme;
+
+    protected override void OnInitialized()
+    {
+        _theme = new MudTheme()
+        {
+            PaletteLight = _lightPalette,
+            PaletteDark = _darkPalette
+        };
+    }
+
+    private void DarkModeToggle()
+    {
+        _isDarkMode = !_isDarkMode;
+    }
+
+    public string DarkLightModeButtonIcon =>
+        _isDarkMode
+            ? Icons.Material.Filled.WbSunny
+            : Icons.Material.Outlined.DarkMode;
+
+    private readonly PaletteLight _lightPalette = new()
+    {
+        Primary = "#616161",
+
+        Secondary = "#43A047",
+        Tertiary = "#FB8C00",
+
+        Background = "#F5F5F5",
+        Surface = "#FFFFFF",
+
+        // Верхня панель
+        AppbarBackground = "#6D6D6D",   // світліший сірий
+        AppbarText = "#FFFFFF",
+
+        // Ліве меню
+        DrawerBackground = "#FAFAFA",
+        DrawerText = "#424242",
+        DrawerIcon = "#616161",
+
+        TextPrimary = "#212121",
+        TextSecondary = "#757575",
+
+        Success = "#2E7D32",
+        Warning = "#F9A825",
+        Error = "#D32F2F",
+        Info = "#0288D1",
+
+        Divider = "#E0E0E0"
+    };
+    private readonly PaletteDark _darkPalette = new()
+    {
+        Primary = "#64B5F6",
+        Secondary = "#81C784",
+        Tertiary = "#FFB74D",
+
+        Background = "#1B1F2A",
+        Surface = "#242938",
+
+        AppbarBackground = "#202534",
+        AppbarText = "#FFFFFF",
+
+        DrawerBackground = "#202534",
+        DrawerText = "#ECEFF1",
+        DrawerIcon = "#90CAF9",
+
+        TextPrimary = "#ECEFF1",
+        TextSecondary = "#B0BEC5",
+
+        Success = "#66BB6A",
+        Warning = "#FFD54F",
+        Error = "#EF5350",
+        Info = "#4FC3F7",
+
+        Divider = "#37474F"
+    };
+}

@@ -1,0 +1,302 @@
+﻿@page "/groups"
+@rendermode InteractiveServer
+
+@using MudBlazor
+@using StudentManagementSystem.Blazor.Services
+@using StudentManagementSystem.Shared.DTO.Group
+@using StudentManagementSystem.Blazor.Components.Dialogs
+
+@inject IGroupApiService GroupApiService
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+
+<PageTitle>Groups</PageTitle>
+
+<style>
+
+    #groups_page .mud-table-cell {
+        padding: 8px;
+    }
+
+    #groups_page .no-wrap {
+        white-space: nowrap;
+    }
+
+    #groups_page .search {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        min-height: 72px;
+    }
+
+        #groups_page .search .mud-input-control {
+            flex: 1;
+        }
+
+        #groups_page .search .mud-button-root {
+            height: 56px;
+            min-width: 56px;
+        }
+
+</style>
+
+<div id="groups_page">
+
+    <MudBreadcrumbs Items="breadcrumbs" Class="mb-3" />
+
+    <MudPaper Class="pa-4">
+
+        <MudStack Row="true"
+                  Justify="Justify.SpaceBetween"
+                  AlignItems="AlignItems.Center"
+                  Class="mb-4">
+
+            <MudText Typo="Typo.h4">
+                Групи
+            </MudText>
+
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       OnClick="AddGroup">
+
+               Додати групу
+
+            </MudButton>
+
+        </MudStack>
+
+        <MudPaper Class="pa-4 mb-4">
+
+            <div class="search">
+
+                <MudTextField T="string"
+                              Label="Search group..."
+                              Variant="Variant.Filled"
+                              @bind-Value="searchText" />
+
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Primary"
+                           OnClick="OnSearch">
+
+                    <MudIcon Icon="@Icons.Material.Filled.Search" />
+
+                </MudButton>
+
+            </div>
+
+        </MudPaper>
+
+        <MudTable Items="filteredGroups"
+                  Dense="true"
+                  Hover="true"
+                  Striped="true"
+                  Breakpoint="Breakpoint.None">
+
+            <HeaderContent>
+
+                <MudTh>Номер</MudTh>
+                <MudTh>Назва</MudTh>
+                <MudTh>Спеціальність</MudTh>
+                <MudTh>Курс</MudTh>
+                <MudTh Align="Align.Center">Дії</MudTh>
+
+            </HeaderContent>
+
+            <RowTemplate>
+
+                <MudTd>@context.Id</MudTd>
+
+                <MudTd>@context.Name</MudTd>
+
+                <MudTd>@context.Speciality</MudTd>
+
+                <MudTd>@context.Course</MudTd>
+
+                <MudTd Align="Align.Center">
+
+                    <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                   Color="Color.Warning"
+                                   Size="Size.Small"
+                                   OnClick="@(() => EditGroup(context.Id))" />
+
+                    <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                   Color="Color.Error"
+                                   Size="Size.Small"
+                                   OnClick="@(() => DeleteGroup(context.Id))" />
+
+                </MudTd>
+
+            </RowTemplate>
+
+            <NoRecordsContent>
+
+                <MudText Class="pa-5">
+
+                    Груп не знайдено.
+
+                </MudText>
+
+            </NoRecordsContent>
+
+        </MudTable>
+
+        <MudStack AlignItems="AlignItems.Center"
+                  Class="mt-4">
+
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       EndIcon="@Icons.Material.Filled.Refresh"
+                       OnClick="LoadGroups">
+
+                Оновити
+
+            </MudButton>
+
+        </MudStack>
+
+    </MudPaper>
+
+</div>
+
+@code {
+
+    private List<GroupDto> groups = new();
+
+    private List<GroupDto> filteredGroups = new();
+
+    private string searchText = "";
+
+    private List<BreadcrumbItem> breadcrumbs = new()
+{
+    new BreadcrumbItem("Home", "/", icon: Icons.Material.Filled.Home),
+    new BreadcrumbItem("Groups", "/groups", icon: Icons.Material.Filled.Groups)
+};
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadGroups();
+    }
+
+    private async Task LoadGroups()
+    {
+        groups = await GroupApiService.GetAllAsync();
+
+        filteredGroups = groups.ToList();
+    }
+
+    private void OnSearch()
+    {
+        if (string.IsNullOrWhiteSpace(searchText))
+        {
+            filteredGroups = groups.ToList();
+            return;
+        }
+
+        filteredGroups = groups.Where(x =>
+                x.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase)
+             || x.Speciality.Contains(searchText, StringComparison.OrdinalIgnoreCase)
+             || x.Course.ToString().Contains(searchText))
+            .ToList();
+    }
+    private async Task AddGroup()
+    {
+        var options = new DialogOptions
+        {
+            CloseButton = true,
+            CloseOnEscapeKey = true,
+            FullWidth = true,
+            MaxWidth = MaxWidth.Small
+        };
+
+        var dialog = await DialogService.ShowAsync<GroupDialog>(
+            "Add Group",
+            options);
+
+        var result = await dialog.Result;
+
+        if (result == null || result.Canceled)
+            return;
+
+        var dto = (CreateGroupDto)result.Data!;
+
+        await GroupApiService.CreateAsync(dto);
+
+        Snackbar.Add(
+            "Group created successfully.",
+            Severity.Success);
+
+        await LoadGroups();
+    }
+
+    private async Task EditGroup(int id)
+    {
+        var group = await GroupApiService.GetByIdAsync(id);
+
+        if (group == null)
+        {
+            Snackbar.Add("Group not found.", Severity.Error);
+            return;
+        }
+
+        var parameters = new DialogParameters
+        {
+            ["Group"] = new CreateGroupDto
+            {
+                Name = group.Name,
+                Speciality = group.Speciality,
+                Course = group.Course
+            },
+            ["IsEdit"] = true
+        };
+
+        var options = new DialogOptions
+        {
+            CloseButton = true,
+            CloseOnEscapeKey = true,
+            FullWidth = true,
+            MaxWidth = MaxWidth.Small
+        };
+
+        var dialog = await DialogService.ShowAsync<GroupDialog>(
+            "Edit Group",
+            parameters,
+            options);
+
+        var result = await dialog.Result;
+
+        if (result == null || result.Canceled)
+            return;
+
+        var dto = (CreateGroupDto)result.Data!;
+
+        await GroupApiService.UpdateAsync(id, new UpdateGroupDto
+        {
+            Name = dto.Name,
+            Speciality = dto.Speciality,
+            Course = dto.Course
+        });
+
+        Snackbar.Add("Group updated successfully.", Severity.Success);
+
+        await LoadGroups();
+    }
+
+    private async Task DeleteGroup(int id)
+    {
+        try
+        {
+            await GroupApiService.DeleteAsync(id);
+
+            Snackbar.Add("Group deleted successfully.", Severity.Success);
+
+            await LoadGroups();
+        }
+        catch
+        {
+            Snackbar.Add("Unable to delete group.", Severity.Error);
+        }
+    }
+
+}
